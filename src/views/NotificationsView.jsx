@@ -1,6 +1,6 @@
 import { Bell, CheckCircle2 } from 'lucide-react';
 
-export default function NotificationsView({ notifications }) {
+export default function NotificationsView({ notifications, onMarkAllRead }) {
   return (
     <div className="fade-in-up">
       <div className="row mb-4 align-items-center">
@@ -13,6 +13,12 @@ export default function NotificationsView({ notifications }) {
       </div>
 
       <div className="glass-card p-4">
+        {notifications.length === 0 && <p className="text-secondary-color mb-0">No alerts right now.</p>}
+        {notifications.some(n => n.unread) && (
+          <button type="button" className="btn btn-sm btn-outline-secondary mb-3" onClick={onMarkAllRead}>
+            Mark all as read
+          </button>
+        )}
         <div className="d-flex flex-column gap-3">
           {notifications.map((notification) => (
             <div key={notification.id} className="notification-row">

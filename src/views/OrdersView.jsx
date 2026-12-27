@@ -14,6 +14,7 @@ import {
   MapPin,
   Clock
 } from 'lucide-react';
+import Invoice from '../components/Invoice';
 
 export default function OrdersView({ orders, setOrders }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -270,6 +271,8 @@ export default function OrdersView({ orders, setOrders }) {
       </div>
 
       {/* ORDER DETAIL MODAL OVERLAY */}
+      {selectedOrder && <Invoice order={selectedOrder} />}
+
       {selectedOrder && (
         <div className="modal fade show d-block" tabIndex="-1" style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)' }}>
           <div className="modal-dialog modal-dialog-centered modal-lg">
@@ -435,6 +438,7 @@ export default function OrdersView({ orders, setOrders }) {
 
               {/* Footer */}
               <div className="modal-footer">
+                <button type="button" className="btn btn-outline-secondary" onClick={() => window.print()}>Print invoice</button>
                 <button type="button" className="btn btn-outline-secondary" onClick={() => setSelectedOrder(null)}>Close</button>
               </div>
 

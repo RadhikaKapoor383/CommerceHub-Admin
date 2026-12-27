@@ -27,7 +27,8 @@ import {
   productPerformance,
   customerGrowth
 } from './data/mockData';
-import { adminMessages, adminNotifications } from './data/adminCenterData';
+import { adminMessages } from './data/adminCenterData';
+import { buildNotifications } from './data/buildNotifications';
 
 const ADMIN_ACCOUNT = {
   name: 'Radhika Kapoor',
@@ -38,6 +39,17 @@ const ADMIN_ACCOUNT = {
 };
 
 const PRODUCTS_STORAGE_KEY = 'CommerceHub-admin-products';
+const ORDERS_STORAGE_KEY = 'CommerceHub-admin-orders';
+const READ_STORAGE_KEY = 'CommerceHub-admin-read-notifications';
+
+const loadList = (key, fallback) => {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 const loadStoredProducts = () => {
   try {
@@ -65,7 +77,8 @@ export default function App() {
 
   // Global Mock States to enable cross-panel CRUD interactions!
   const [products, setProducts] = useState(loadStoredProducts);
-  const [orders, setOrders] = useState(initialOrders);
+  const [orders, setOrders] = useState(() => loadList(ORDERS_STORAGE_KEY, initialOrders));
+  const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
   const [customers] = useState(initialCustomers);
   const [activities] = useState(mockActivities);
 
@@ -79,6 +92,19 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
   }, [products]);
+
+  useEffect(() => {
+    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+  }, [orders]);
+
+  useEffect(() => {
+    localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(readIds));
+  }, [readIds]);
+
+  // Recalculated from current data on every render, so it is never out of date
+  const notifications = buildNotifications(products, orders, readIds);
+  const unreadCount = notifications.filter(n => n.unread).length;
+  const markAllRead = () => setReadIds(notifications.map(n => n.id));
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
@@ -168,7 +194,7 @@ export default function App() {
           />
         );
       case 'notifications':
-        return <NotificationsView notifications={adminNotifications} />;
+        return <NotificationsView notifications={notifications} onMarkAllRead={markAllRead} />;
       case 'messages':
         return <MessagesView messages={adminMessages} />;
       case 'support':
@@ -229,6 +255,8 @@ export default function App() {
           isMobileOpen={isMobileOpen}
           setIsMobileOpen={setIsMobileOpen}
           onLogout={handleLogout}
+          notifications={notifications}
+          notificationCount={unreadCount}
           adminName={ADMIN_ACCOUNT.name}
           adminInitials={ADMIN_ACCOUNT.initials}
           adminRole={ADMIN_ACCOUNT.role}

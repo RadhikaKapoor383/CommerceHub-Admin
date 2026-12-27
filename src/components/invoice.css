@@ -1,0 +1,10 @@
+.invoice-print { display: none; }
+
+@media print {
+  body:has(.invoice-print) { background: #fff !important; }
+  body:has(.invoice-print) #root { display: none; }
+  .invoice-print { display: block; color: #000; padding: 24px; font-family: sans-serif; }
+  .invoice-print h1, .invoice-print h2, .invoice-print strong { color: #000; }
+  .invoice-print table { width: 100%; border-collapse: collapse; margin: 24px 0; }
+  .invoice-print th, .invoice-print td { border-bottom: 1px solid #999; padding: 8px; text-align: left; }
+}

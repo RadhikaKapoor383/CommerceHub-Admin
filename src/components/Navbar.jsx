@@ -12,14 +12,15 @@ import {
   HelpCircle,
   LogOut
 } from 'lucide-react';
-import { adminMessages, adminNotifications } from '../data/adminCenterData';
+import { adminMessages } from '../data/adminCenterData';
 
 export default function Navbar({ 
   theme, 
   toggleTheme, 
   setIsMobileOpen, 
   isMobileOpen,
-  notificationCount = 3,
+  notifications = [],
+  notificationCount = 0,
   messageCount = 2,
   onLogout,
   adminName = 'Radhika Kapoor',
@@ -104,7 +105,7 @@ export default function Navbar({
                 <span className="badge bg-primary-subtle text-primary rounded-pill font-monospace" style={{ fontSize: '0.75rem' }}>{notificationCount} New</span>
               </div>
               <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
-                {adminNotifications.map((n) => (
+                {notifications.map((n) => (
                   <button key={n.id} className="dropdown-item px-3 py-2 border-bottom d-flex flex-column gap-1 text-start" style={{ whiteSpace: 'normal', cursor: 'pointer' }} onClick={() => navigateTo('notifications')}>
                     <div className="d-flex justify-content-between align-items-start">
                       <span className={`fw-medium text-primary-color ${n.unread ? 'fw-bold' : ''}`} style={{ fontSize: '0.85rem' }}>{n.title}</span>
