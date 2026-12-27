@@ -21,14 +21,13 @@ import SupportView from './views/SupportView';
 import { 
   initialProducts, 
   initialOrders, 
-  initialCustomers, 
-  analyticsTimeline,
-  productPerformance,
-  customerGrowth
+  initialCustomers
 } from './data/mockData';
+import { sampleOrders } from './data/sampleOrders';
+import { withOrderStats } from './utils/analytics';
 import { initialMessages } from './data/adminCenterData';
-import { buildActivities } from './data/buildActivities';
-import { buildNotifications } from './data/buildNotifications';
+import { buildActivities } from './utils/buildActivities';
+import { buildNotifications } from './utils/buildNotifications';
 
 const ADMIN_ACCOUNT = {
   name: 'Radhika Kapoor',
@@ -78,7 +77,13 @@ export default function App() {
 
   // Global Mock States to enable cross-panel CRUD interactions!
   const [products, setProducts] = useState(loadStoredProducts);
-  const [orders, setOrders] = useState(() => loadList(ORDERS_STORAGE_KEY, initialOrders));
+  const [orders, setOrders] = useState(() => {
+    // Visitors with saved orders also get any sample orders they do not have yet.
+    const seed = [...initialOrders, ...sampleOrders];
+    const saved = loadList(ORDERS_STORAGE_KEY, seed);
+    return [...saved, ...seed.filter(o => !saved.some(s => s.id === o.id))];
+  });
+  const [search, setSearch] = useState({ tab: '', term: '', key: 0 });
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
   const [messages, setMessages] = useState(() => loadList(MESSAGES_STORAGE_KEY, initialMessages));
   const [openMessageId, setOpenMessageId] = useState(null);
@@ -122,6 +127,18 @@ export default function App() {
       thread: [...m.thread, { from: 'admin', text, time: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) }],
     }));
 
+  const customersWithStats = withOrderStats(customers, orders);
+  const searchFor = (tab) => (search.tab === tab ? search.term : '');
+  // Menu navigation starts with an empty search box.
+  const goTo = (tab) => {
+    setSearch(prev => ({ ...prev, tab: '', term: '' }));
+    setActiveTab(tab);
+  };
+  const handleSearch = (tab, term) => {
+    setSearch(prev => ({ tab, term, key: prev.key + 1 }));
+    setActiveTab(tab);
+  };
+
   // Recalculated from current data on every render, so it is never out of date
   const activities = buildActivities(orders);
   const notifications = buildNotifications(products, orders, readIds);
@@ -162,31 +179,36 @@ export default function App() {
           <DashboardView 
             products={products}
             orders={orders}
-            customers={customers}
+            customers={customersWithStats}
             activities={activities}
-            analyticsData={analyticsTimeline}
-            setActiveTab={setActiveTab}
+            setActiveTab={goTo}
             adminName={ADMIN_ACCOUNT.name}
           />
         );
       case 'products':
         return (
-          <ProductsView 
+          <ProductsView
+            key={search.key}
+            initialSearch={searchFor('products')}
             products={products}
             setProducts={setProducts}
           />
         );
       case 'orders':
         return (
-          <OrdersView 
+          <OrdersView
+            key={search.key}
+            initialSearch={searchFor('orders')}
             orders={orders}
             setOrders={setOrders}
           />
         );
       case 'customers':
         return (
-          <CustomersView 
-            customers={customers}
+          <CustomersView
+            key={search.key}
+            initialSearch={searchFor('customers')}
+            customers={customersWithStats}
           />
         );
       case 'inventory':
@@ -198,11 +220,7 @@ export default function App() {
         );
       case 'analytics':
         return (
-          <AnalyticsView 
-            analyticsData={analyticsTimeline}
-            productPerformance={productPerformance}
-            customerGrowth={customerGrowth}
-          />
+          <AnalyticsView orders={orders} />
         );
       case 'settings':
         return <SettingsView adminName={ADMIN_ACCOUNT.name} adminEmail={ADMIN_ACCOUNT.email} adminRole={ADMIN_ACCOUNT.role} />;
@@ -233,10 +251,9 @@ export default function App() {
           <DashboardView 
             products={products}
             orders={orders}
-            customers={customers}
+            customers={customersWithStats}
             activities={activities}
-            analyticsData={analyticsTimeline}
-            setActiveTab={setActiveTab}
+            setActiveTab={goTo}
             adminName={ADMIN_ACCOUNT.name}
           />
         );
@@ -266,7 +283,7 @@ export default function App() {
       {/* Sidebar Navigation */}
       <Sidebar 
         activeTab={activeTab} 
-        setActiveTab={setActiveTab}
+        setActiveTab={goTo}
         isCollapsed={isCollapsed}
         setIsCollapsed={setIsCollapsed}
         isMobileOpen={isMobileOpen}
@@ -279,6 +296,10 @@ export default function App() {
         
         {/* Top Navbar */}
         <Navbar 
+          products={products}
+          orders={orders}
+          customers={customersWithStats}
+          onSearch={handleSearch}
           messages={messages}
           onOpenMessage={openMessage}
           theme={theme}
@@ -291,7 +312,7 @@ export default function App() {
           adminName={ADMIN_ACCOUNT.name}
           adminInitials={ADMIN_ACCOUNT.initials}
           adminRole={ADMIN_ACCOUNT.role}
-          setActiveTab={setActiveTab}
+          setActiveTab={goTo}
         />
 
         {/* Content Body */}

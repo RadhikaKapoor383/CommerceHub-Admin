@@ -1,19 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Search, 
+  Download,
   Plus, 
   Edit2, 
   Trash2, 
-  Eye, 
   ChevronLeft, 
   ChevronRight,
-  SlidersHorizontal,
-  X,
   Sparkles
 } from 'lucide-react';
+import { downloadCsv } from '../utils/csv';
 
-export default function ProductsView({ products, setProducts }) {
-  const [searchTerm, setSearchTerm] = useState('');
+export default function ProductsView({ products, setProducts, initialSearch = '' }) {
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedStock, setSelectedStock] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
@@ -57,6 +56,10 @@ export default function ProductsView({ products, setProducts }) {
 
     return matchesSearch && matchesCategory && matchesStock;
   });
+
+  const exportCsv = () => downloadCsv('products.csv',
+    ['Product ID', 'Name', 'Category', 'Price', 'Stock', 'Status'],
+    filteredProducts.map(p => [p.id, p.name, p.category, Number(p.price).toFixed(2), p.stock, p.status]));
 
   // Pagination logic
   const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
@@ -166,6 +169,9 @@ export default function ProductsView({ products, setProducts }) {
           </p>
         </div>
         <div className="col-12 col-md-6 text-md-end mt-3 mt-md-0">
+          <button type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 me-2" onClick={exportCsv}>
+            <Download size={16} /> Export CSV
+          </button>
           <button 
             className="btn btn-primary px-3 py-2 fw-medium d-inline-flex align-items-center gap-2"
             style={{ borderRadius: '10px', background: 'var(--grad-primary)', border: 'none' }}

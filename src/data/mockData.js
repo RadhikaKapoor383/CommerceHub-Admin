@@ -297,29 +297,3 @@ export const initialCustomers = [
     ]
   }
 ];
-
-export const analyticsTimeline = [
-  { month: "Jan", revenue: 42000, orders: 310, signups: 140 },
-  { month: "Feb", revenue: 58000, orders: 420, signups: 180 },
-  { month: "Mar", revenue: 51000, orders: 390, signups: 165 },
-  { month: "Apr", revenue: 72000, orders: 540, signups: 220 },
-  { month: "May", revenue: 89000, orders: 680, signups: 310 },
-  { month: "Jun", revenue: 104500, orders: 812, signups: 395 }
-];
-
-export const productPerformance = [
-  { name: "AeroGlide Shoes", sales: 49656, units: 382 },
-  { name: "Leather Backpack", sales: 36763, units: 194 },
-  { name: "Quantum Headphones", sales: 127994, units: 512 },
-  { name: "Apex Smartwatch", sales: 34202, units: 98 },
-  { name: "Nordic Sweater", sales: 19635, units: 231 }
-];
-
-export const customerGrowth = [
-  { month: "Jan", active: 1100, new: 120 },
-  { month: "Feb", active: 1250, new: 180 },
-  { month: "Mar", active: 1390, new: 155 },
-  { month: "Apr", active: 1580, new: 210 },
-  { month: "May", active: 1920, new: 380 },
-  { month: "Jun", active: 2250, new: 410 }
-];

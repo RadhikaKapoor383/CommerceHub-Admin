@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { 
   Menu, 
-  Search, 
   Bell, 
   Mail, 
   Sun, 
@@ -12,8 +11,13 @@ import {
   HelpCircle,
   LogOut
 } from 'lucide-react';
+import GlobalSearch from './GlobalSearch';
 
 export default function Navbar({ 
+  products,
+  orders,
+  customers,
+  onSearch,
   theme, 
   toggleTheme, 
   setIsMobileOpen, 
@@ -54,18 +58,7 @@ export default function Navbar({
           <Menu size={24} />
         </button>
 
-        {/* Global Search Bar */}
-        <div className="position-relative d-none d-md-block" style={{ width: '280px' }}>
-          <span className="position-absolute top-50 start-0 translate-middle-y ps-3 text-muted">
-            <Search size={16} />
-          </span>
-          <input 
-            type="text" 
-            className="form-control form-control-custom ps-5" 
-            placeholder="Search transactions, products..." 
-            style={{ fontSize: '0.875rem' }}
-          />
-        </div>
+        <GlobalSearch products={products} orders={orders} customers={customers} onPick={onSearch} />
       </div>
 
       {/* Action Buttons & Profile */}

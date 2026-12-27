@@ -1,13 +1,11 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   AlertTriangle, 
   CheckCircle, 
   PackageMinus, 
   RotateCcw,
-  Sparkles,
-  Plus,
-  ArrowDown
-} from 'lucide-react';
+  Plus
+  } from 'lucide-react';
 
 export default function InventoryView({ products, setProducts }) {
   const [restockAmount, setRestockAmount] = useState({});

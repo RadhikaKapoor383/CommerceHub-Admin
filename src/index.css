@@ -679,3 +679,7 @@ body {
 /* Message thread */
 .chat-bubble { align-self: flex-start; max-width: 80%; padding: 0.75rem 1rem; border-radius: 16px 16px 16px 4px; background: var(--bg-sidebar); white-space: pre-wrap; overflow-wrap: anywhere; }
 .chat-bubble-admin { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #5b6239; color: #fff; }
+
+/* Global search */
+.global-search { width: min(320px, 38vw); }
+.global-search-results { max-height: 70vh; overflow-y: auto; min-width: 240px; }

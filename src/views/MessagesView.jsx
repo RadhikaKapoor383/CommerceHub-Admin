@@ -9,12 +9,21 @@ const findOrder = (message, orders) => {
   return orders.find((o) => o.id === mentioned) ?? orders.find((o) => o.customerName === message.sender);
 };
 
+const QUICK_REPLIES = [
+  'Thanks for reaching out. I am checking this now.',
+  'Your order is on its way.',
+  'Could you please share more details?',
+];
+
 const Avatar = ({ message }) => (
   <img src={message.avatar} alt="" className="rounded-circle" style={{ width: '42px', height: '42px', objectFit: 'cover', flexShrink: 0 }} />
 );
 
 export default function MessagesView({ messages, orders, selectedId, onOpen, onReply, onResolve }) {
   const [drafts, setDrafts] = useState({});
+  const [query, setQuery] = useState('');
+  const shown = messages.filter((m) =>
+    [m.sender, ...m.thread.map((t) => t.text)].join(' ').toLowerCase().includes(query.trim().toLowerCase()));
   const selected = messages.find((m) => m.id === selectedId);
   const order = selected && findOrder(selected, orders);
   const draft = drafts[selectedId] ?? '';
@@ -38,7 +47,9 @@ export default function MessagesView({ messages, orders, selectedId, onOpen, onR
       <div className="row g-4">
         <div className="col-12 col-xl-4">
           <div className="glass-card p-3 h-100 d-flex flex-column gap-3">
-            {messages.map((m) => (
+            <input type="search" className="form-control form-control-custom" placeholder="Search messages" aria-label="Search messages" value={query} onChange={(e) => setQuery(e.target.value)} />
+            {shown.length === 0 && <p className="text-muted small text-center mb-0">No messages match.</p>}
+            {shown.map((m) => (
               <button
                 key={m.id}
                 type="button"
@@ -94,6 +105,13 @@ export default function MessagesView({ messages, orders, selectedId, onOpen, onR
                 </div>
 
                 <form onSubmit={handleSubmit}>
+                  <div className="d-flex flex-wrap gap-2 mb-2">
+                    {QUICK_REPLIES.map((reply) => (
+                      <button key={reply} type="button" className="btn btn-outline-secondary btn-sm rounded-pill" onClick={() => setDrafts({ ...drafts, [selected.id]: reply })}>
+                        {reply}
+                      </button>
+                    ))}
+                  </div>
                   <textarea
                     className="form-control form-control-custom mb-3"
                     rows="3"

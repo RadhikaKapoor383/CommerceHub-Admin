@@ -1,21 +1,18 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Search, 
   User, 
   Mail, 
   Phone, 
   MapPin, 
-  Calendar, 
-  ShoppingBag,
   DollarSign,
   TrendingUp,
-  ChevronRight,
-  ArrowUpRight
+  ChevronRight
 } from 'lucide-react';
 
-export default function CustomersView({ customers }) {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedCustomerId, setSelectedCustomerId] = useState(customers[0]?.id || '');
+export default function CustomersView({ customers, initialSearch = '' }) {
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
+  const [selectedCustomerId, setSelectedCustomerId] = useState((customers.find(c => c.name === initialSearch) ?? customers[0])?.id || '');
 
   // Filter customers list
   const filteredCustomers = customers.filter(c => 
@@ -32,9 +29,9 @@ export default function CustomersView({ customers }) {
   const activeCustomersCount = customers.filter(c => c.status === 'Active').length;
 
   const stats = [
-    { title: 'Total Members', value: customers.length, icon: User, color: 'rgba(116,124,73,0.1)', textColor: 'var(--accent-primary)', change: '+12.4% MoM' },
-    { title: 'Active Members', value: activeCustomersCount, icon: TrendingUp, color: 'rgba(16,185,129,0.1)', textColor: 'var(--accent-success)', change: '+8.2% MoM' },
-    { title: 'Avg Lifetime Value', value: `$${avgLTV.toFixed(2)}`, icon: DollarSign, color: 'rgba(6,182,212,0.1)', textColor: 'var(--accent-info)', change: '+4.5% MoM' }
+    { title: 'Total Members', value: customers.length, icon: User, color: 'rgba(116,124,73,0.1)', textColor: 'var(--accent-primary)' },
+    { title: 'Active Members', value: activeCustomersCount, icon: TrendingUp, color: 'rgba(16,185,129,0.1)', textColor: 'var(--accent-success)' },
+    { title: 'Avg Lifetime Value', value: `$${avgLTV.toFixed(2)}`, icon: DollarSign, color: 'rgba(6,182,212,0.1)', textColor: 'var(--accent-info)' }
   ];
 
   const getStatusBadge = (status) => {
@@ -79,9 +76,6 @@ export default function CustomersView({ customers }) {
                 <div>
                   <span className="text-secondary-color fw-medium d-block mb-0.5" style={{ fontSize: '0.8rem' }}>{stat.title}</span>
                   <h4 className="fw-bold mb-0.5 font-monospace">{stat.value}</h4>
-                  <span className="text-success small d-flex align-items-center gap-0.5" style={{ fontSize: '0.75rem' }}>
-                    <ArrowUpRight size={12} /> {stat.change}
-                  </span>
                 </div>
               </div>
             </div>

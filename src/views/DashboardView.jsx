@@ -3,8 +3,6 @@ import {
   Users, 
   Boxes,
   TrendingUp,
-  ArrowUpRight,
-  ArrowDownRight,
   Activity,
   Package,
   ShoppingCart
@@ -21,6 +19,7 @@ import {
   Pie, 
   Cell
 } from 'recharts';
+import { productSales, revenueOf, timeline } from '../utils/analytics';
 
 function CustomTooltip({ active, payload, label }) {
   if (active && payload && payload.length) {
@@ -43,60 +42,14 @@ export default function DashboardView({
   orders, 
   customers, 
   activities,
-  analyticsData,
   setActiveTab,
   adminName = 'Radhika Kapoor'
 }) {
-  // Compute KPI values dynamically based on current lists
-  const totalRevenue = orders
-    .filter(o => o.status !== 'Cancelled')
-    .reduce((sum, o) => sum + o.total, 0) + 128000; // base + dynamic orders
-
-  const totalOrdersCount = orders.length + 1937; // base + dynamic list
-  const totalCustomersCount = customers.length + 2244; // base + dynamic list
-  const activeProductsCount = products.filter(p => p.status === 'Active').length;
-
   const kpis = [
-    {
-      title: "Total Revenue",
-      value: `$${totalRevenue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-      change: "+14.3%",
-      isPositive: true,
-      icon: DollarSign,
-      color: "rgba(116,124,73, 0.12)",
-      textColor: "var(--accent-primary)",
-      desc: "vs. previous month"
-    },
-    {
-      title: "Total Orders",
-      value: totalOrdersCount.toLocaleString(),
-      change: "+8.2%",
-      isPositive: true,
-      icon: ShoppingCart,
-      color: "rgba(16, 185, 129, 0.12)",
-      textColor: "var(--accent-success)",
-      desc: "vs. previous month"
-    },
-    {
-      title: "Total Customers",
-      value: totalCustomersCount.toLocaleString(),
-      change: "+18.3%",
-      isPositive: true,
-      icon: Users,
-      color: "rgba(6, 182, 212, 0.12)",
-      textColor: "var(--accent-info)",
-      desc: "vs. previous month"
-    },
-    {
-      title: "Active Products",
-      value: `${activeProductsCount} / ${products.length}`,
-      change: "+2 new",
-      isPositive: true,
-      icon: Boxes,
-      color: "rgba(245, 158, 11, 0.12)",
-      textColor: "var(--accent-warning)",
-      desc: "updated this week"
-    }
+    { title: 'Total Revenue', value: `$${revenueOf(orders).toLocaleString('en-US', { minimumFractionDigits: 2 })}`, desc: 'Excludes cancelled orders', icon: DollarSign, color: 'rgba(116,124,73, 0.12)', textColor: 'var(--accent-primary)' },
+    { title: 'Total Orders', value: orders.length, desc: `${orders.filter(o => o.status === 'Pending').length} pending`, icon: ShoppingCart, color: 'rgba(16, 185, 129, 0.12)', textColor: 'var(--accent-success)' },
+    { title: 'Total Customers', value: customers.length, desc: `${customers.filter(c => c.status === 'Active').length} active`, icon: Users, color: 'rgba(6, 182, 212, 0.12)', textColor: 'var(--accent-info)' },
+    { title: 'Active Products', value: `${products.filter(p => p.status === 'Active').length} / ${products.length}`, desc: `${products.filter(p => p.stock === 0).length} out of stock`, icon: Boxes, color: 'rgba(245, 158, 11, 0.12)', textColor: 'var(--accent-warning)' },
   ];
 
   // Pie chart data for Order Statuses
@@ -118,10 +71,13 @@ export default function DashboardView({
     Cancelled: '#ef4444'   // Rose
   };
 
-  // Top products calculation
-  const topProducts = [...products]
-    .sort((a, b) => b.soldCount - a.soldCount)
-    .slice(0, 4);
+  const topProducts = productSales(orders).slice(0, 4).map(row => ({
+    ...row,
+    ...products.find(p => p.name === row.name),
+    units: row.units,
+    sales: row.sales,
+  }));
+  const chartData = timeline(orders, 30);
 
   // Helper for rendering badges
   const getStatusBadgeClass = (status) => {
@@ -173,13 +129,7 @@ export default function DashboardView({
                     <IconComp size={22} />
                   </div>
                 </div>
-                <div className="d-flex align-items-center gap-2">
-                  <span className={`badge px-2 py-1 font-monospace d-flex align-items-center gap-0.5 ${kpi.isPositive ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'}`} style={{ borderRadius: '6px', fontSize: '0.75rem' }}>
-                    {kpi.isPositive ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-                    {kpi.change}
-                  </span>
-                  <span className="text-muted" style={{ fontSize: '0.75rem' }}>{kpi.desc}</span>
-                </div>
+                <span className="text-muted" style={{ fontSize: '0.75rem' }}>{kpi.desc}</span>
               </div>
             </div>
           );
@@ -194,7 +144,7 @@ export default function DashboardView({
             <div className="d-flex justify-content-between align-items-center mb-4">
               <div>
                 <h5 className="fw-bold mb-1">Revenue Analytics</h5>
-                <span className="text-secondary-color" style={{ fontSize: '0.8rem' }}>Monthly earnings performance</span>
+                <span className="text-secondary-color" style={{ fontSize: '0.8rem' }}>Daily revenue, last 30 days of orders</span>
               </div>
               <div className="badge bg-primary-subtle text-primary px-3 py-2 fw-medium" style={{ borderRadius: '8px', fontSize: '0.75rem' }}>
                 USD ($)
@@ -202,7 +152,7 @@ export default function DashboardView({
             </div>
             <div style={{ width: '100%', height: '300px' }}>
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={analyticsData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="var(--accent-primary)" stopOpacity={0.4}/>
@@ -210,8 +160,8 @@ export default function DashboardView({
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--border-color)" />
-                  <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={11} tickLine={false} />
-                  <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val/1000}k`} />
+                  <XAxis dataKey="label" stroke="var(--text-muted)" fontSize={11} tickLine={false} />
+                  <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(val) => `$${val}`} />
                   <Tooltip content={<CustomTooltip />} />
                   <Area type="monotone" dataKey="revenue" name="Revenue ($)" stroke="var(--accent-primary)" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" />
                 </AreaChart>
@@ -285,7 +235,7 @@ export default function DashboardView({
                 </thead>
                 <tbody>
                   {topProducts.map((p) => (
-                    <tr key={p.id}>
+                    <tr key={p.name}>
                       <td>
                         <div className="d-flex align-items-center" style={{ gap: '0.85rem' }}>
                           <img src={p.image} alt={p.name} className="rounded" style={{ width: '36px', height: '36px', objectFit: 'cover', flexShrink: 0 }} />
@@ -298,9 +248,9 @@ export default function DashboardView({
                       <td>
                         <span className="badge bg-secondary-subtle text-secondary" style={{ fontSize: '0.75rem' }}>{p.category}</span>
                       </td>
-                      <td className="text-end font-monospace">{p.soldCount}</td>
+                      <td className="text-end font-monospace">{p.units}</td>
                       <td className="text-end font-monospace fw-semibold text-primary-color">
-                        ${(p.soldCount * p.price).toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                        ${p.sales.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                       </td>
                     </tr>
                   ))}

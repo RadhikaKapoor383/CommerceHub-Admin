@@ -1,23 +1,19 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { 
   Search, 
+  Download,
   Eye, 
   ChevronLeft, 
   ChevronRight, 
-  X,
   CreditCard,
-  Mail,
   User,
-  Calendar,
-  Truck,
-  CheckCircle,
-  MapPin,
-  Clock
-} from 'lucide-react';
+  Calendar
+  } from 'lucide-react';
+import { downloadCsv } from '../utils/csv';
 import Invoice from '../components/Invoice';
 
-export default function OrdersView({ orders, setOrders }) {
-  const [searchTerm, setSearchTerm] = useState('');
+export default function OrdersView({ orders, setOrders, initialSearch = '' }) {
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
@@ -37,6 +33,10 @@ export default function OrdersView({ orders, setOrders }) {
 
     return matchesSearch && matchesStatus;
   });
+
+  const exportCsv = () => downloadCsv('orders.csv',
+    ['Order ID', 'Customer', 'Email', 'Date', 'Payment', 'Status', 'Total'],
+    filteredOrders.map(o => [o.id, o.customerName, o.email, o.date, o.paymentMethod, o.status, o.total.toFixed(2)]));
 
   // Pagination
   const totalPages = Math.ceil(filteredOrders.length / itemsPerPage);
@@ -124,6 +124,11 @@ export default function OrdersView({ orders, setOrders }) {
           <p className="text-secondary-color mb-0" style={{ fontSize: '0.9rem' }}>
             Track sales, manage status transitions, and review orders.
           </p>
+        </div>
+        <div className="col-12 col-md-6 text-md-end mt-3 mt-md-0">
+          <button type="button" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2" onClick={exportCsv}>
+            <Download size={16} /> Export CSV
+          </button>
         </div>
       </div>
 
