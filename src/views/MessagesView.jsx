@@ -1,115 +1,116 @@
 import { useState } from 'react';
-import { Mail, Send } from 'lucide-react';
+import { CheckCircle2, Mail, Send } from 'lucide-react';
 
-export default function MessagesView({ messages }) {
-  const [selectedMessageId, setSelectedMessageId] = useState(messages[0]?.id ?? null);
-  const [replyText, setReplyText] = useState('');
-  const [sentSuccess, setSentSuccess] = useState(false);
+const STATUS_BADGE = { Open: 'warning', Waiting: 'info', Resolved: 'success' };
 
-  const selectedMessage = messages.find((message) => message.id === selectedMessageId);
+// Prefer an order number written in the chat, otherwise the customer's first listed order.
+const findOrder = (message, orders) => {
+  const mentioned = message.thread.map((t) => t.text).join(' ').match(/ORD-\d+/i)?.[0].toUpperCase();
+  return orders.find((o) => o.id === mentioned) ?? orders.find((o) => o.customerName === message.sender);
+};
 
-  const handleSelectMessage = (messageId) => {
-    setSelectedMessageId(messageId);
-    setReplyText('');
-    setSentSuccess(false);
-  };
+const Avatar = ({ message }) => (
+  <img src={message.avatar} alt="" className="rounded-circle" style={{ width: '42px', height: '42px', objectFit: 'cover', flexShrink: 0 }} />
+);
 
-  const handleSendReply = (event) => {
+export default function MessagesView({ messages, orders, selectedId, onOpen, onReply, onResolve }) {
+  const [drafts, setDrafts] = useState({});
+  const selected = messages.find((m) => m.id === selectedId);
+  const order = selected && findOrder(selected, orders);
+  const draft = drafts[selectedId] ?? '';
+
+  const handleSubmit = (event) => {
     event.preventDefault();
-    if (!selectedMessage || !replyText.trim()) {
-      return;
-    }
-
-    setSentSuccess(true);
-    setReplyText('');
+    if (!draft.trim()) return;
+    onReply(selected.id, draft.trim());
+    setDrafts({ ...drafts, [selected.id]: '' });
   };
 
   return (
     <div className="fade-in-up">
-      <div className="row mb-4 align-items-center">
-        <div className="col-12">
-          <h2 className="fw-bold mb-1">Messages</h2>
-          <p className="text-secondary-color mb-0" style={{ fontSize: '0.9rem' }}>
-            Review customer questions and support conversations from one inbox.
-          </p>
-        </div>
+      <div className="mb-4">
+        <h2 className="fw-bold mb-1">Messages</h2>
+        <p className="text-secondary-color mb-0" style={{ fontSize: '0.9rem' }}>
+          Demo inbox. Replies are saved in this browser and are not sent to anyone.
+        </p>
       </div>
 
       <div className="row g-4">
-        <div className="col-12 col-xl-5">
-          <div className="glass-card p-3 h-100">
-            <div className="d-flex align-items-center gap-2 mb-3 px-1">
-              <Mail size={18} className="text-primary" />
-              <h5 className="fw-bold mb-0">Customer Inbox</h5>
-            </div>
-            <div className="d-flex flex-column gap-2">
-              {messages.map((message) => (
-                <button
-                  key={message.id}
-                  type="button"
-                  className={`message-row message-row-button text-start ${selectedMessageId === message.id ? 'selected' : ''}`}
-                  onClick={() => handleSelectMessage(message.id)}
-                  aria-pressed={selectedMessageId === message.id}
-                >
-                  <img src={message.avatar} alt={message.sender} className="rounded-circle" style={{ width: '42px', height: '42px', objectFit: 'cover', flexShrink: 0 }} />
-                  <div className="flex-grow-1">
-                    <div className="d-flex justify-content-between gap-2">
-                      <span className="fw-bold text-primary-color small">{message.sender}</span>
-                      <span className="text-muted" style={{ fontSize: '0.72rem' }}>{message.time}</span>
-                    </div>
-                    <p className="text-secondary-color mb-1 small">{message.preview}</p>
-                    <span className="badge-premium badge-premium-info">{message.status}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
+        <div className="col-12 col-xl-4">
+          <div className="glass-card p-3 h-100 d-flex flex-column gap-3">
+            {messages.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                className={`message-row message-row-button ${selectedId === m.id ? 'selected' : ''}`}
+                onClick={() => onOpen(m.id)}
+                aria-pressed={selectedId === m.id}
+              >
+                <Avatar message={m} />
+                <span className="flex-grow-1" style={{ minWidth: 0 }}>
+                  <span className={`d-block text-primary-color small ${m.unread ? 'fw-bold' : ''}`}>
+                    {m.sender}{m.unread && ' (new)'}
+                  </span>
+                  <span className="d-block text-secondary-color small text-truncate mb-1">{m.thread[m.thread.length - 1].text}</span>
+                  <span className={`badge-premium badge-premium-${STATUS_BADGE[m.status]}`}>{m.status}</span>
+                </span>
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="col-12 col-xl-7">
+        <div className="col-12 col-xl-8">
           <div className="glass-card p-4 h-100">
-            {selectedMessage ? (
-              <form onSubmit={handleSendReply}>
-                <div className="d-flex align-items-start gap-3 mb-4">
-                  <img src={selectedMessage.avatar} alt={selectedMessage.sender} className="rounded-circle" style={{ width: '46px', height: '46px', objectFit: 'cover', flexShrink: 0 }} />
-                  <div>
-                    <h5 className="fw-bold mb-1">Reply to {selectedMessage.sender}</h5>
-                    <p className="text-secondary-color small mb-1">{selectedMessage.preview}</p>
-                    <span className="text-muted" style={{ fontSize: '0.75rem' }}>{selectedMessage.time}</span>
-                  </div>
+            {selected ? (
+              <>
+                <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                  <h5 className="fw-bold mb-0">{selected.sender}</h5>
+                  {selected.status !== 'Resolved' && (
+                    <button type="button" className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-2" onClick={() => onResolve(selected.id)}>
+                      <CheckCircle2 size={14} /> Mark resolved
+                    </button>
+                  )}
                 </div>
 
-                {sentSuccess && (
-                  <div className="alert alert-success border border-success-subtle mb-3 py-2 px-3 small" style={{ background: 'rgba(16, 185, 129, 0.08)' }}>
-                    Reply sent to {selectedMessage.sender}.
+                {order && (
+                  <div className="border rounded-3 p-3 mb-3 small">
+                    <div className="d-flex flex-wrap justify-content-between gap-2 fw-bold">
+                      <span>{order.id}</span>
+                      <span>{order.status}, ${order.total.toFixed(2)}</span>
+                    </div>
+                    <span className="text-secondary-color">
+                      {order.items.map((item) => `${item.quantity} × ${item.name}`).join(', ')}
+                    </span>
                   </div>
                 )}
 
-                <textarea
-                  className="form-control form-control-custom mb-3"
-                  rows="8"
-                  placeholder={`Write your reply to ${selectedMessage.sender}...`}
-                  value={replyText}
-                  onChange={(event) => {
-                    setReplyText(event.target.value);
-                    setSentSuccess(false);
-                  }}
-                />
-                <button
-                  type="submit"
-                  className="btn btn-primary d-inline-flex align-items-center gap-2"
-                  disabled={!replyText.trim()}
-                  style={{ background: 'var(--grad-primary)', border: 'none' }}
-                >
-                  <Send size={16} />
-                  Send Reply
-                </button>
-              </form>
+                <div className="d-flex flex-column gap-3 mb-3">
+                  {selected.thread.map((entry, i) => (
+                    <div key={i} className={`chat-bubble ${entry.from === 'admin' ? 'chat-bubble-admin' : ''}`}>
+                      <p className="mb-1">{entry.text}</p>
+                      <small className="opacity-75">{entry.time}</small>
+                    </div>
+                  ))}
+                </div>
+
+                <form onSubmit={handleSubmit}>
+                  <textarea
+                    className="form-control form-control-custom mb-3"
+                    rows="3"
+                    aria-label={`Reply to ${selected.sender}`}
+                    placeholder={`Write your reply to ${selected.sender}`}
+                    value={draft}
+                    onChange={(e) => setDrafts({ ...drafts, [selected.id]: e.target.value })}
+                  />
+                  <button type="submit" className="btn btn-primary d-inline-flex align-items-center gap-2" disabled={!draft.trim()} style={{ background: 'var(--grad-primary)', border: 'none' }}>
+                    <Send size={16} /> Send reply
+                  </button>
+                </form>
+              </>
             ) : (
               <div className="h-100 d-flex flex-column align-items-center justify-content-center text-center py-5">
                 <Mail size={32} className="text-muted mb-3" />
-                <h5 className="fw-bold mb-2">Select a customer</h5>
-                <p className="text-secondary-color small mb-0">Choose a message from the inbox to write a reply.</p>
+                <p className="text-secondary-color mb-0">Choose a message to read and reply.</p>
               </div>
             )}
           </div>

@@ -12,7 +12,6 @@ import {
   HelpCircle,
   LogOut
 } from 'lucide-react';
-import { adminMessages } from '../data/adminCenterData';
 
 export default function Navbar({ 
   theme, 
@@ -21,7 +20,8 @@ export default function Navbar({
   isMobileOpen,
   notifications = [],
   notificationCount = 0,
-  messageCount = 2,
+  messages = [],
+  onOpenMessage,
   onLogout,
   adminName = 'Radhika Kapoor',
   adminInitials = 'RK',
@@ -31,6 +31,8 @@ export default function Navbar({
   const [showNotifications, setShowNotifications] = useState(false);
   const [showMessages, setShowMessages] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+
+  const messageCount = messages.filter(m => m.unread).length;
 
   const navigateTo = (tabId) => {
     if (setActiveTab) {
@@ -148,15 +150,15 @@ export default function Navbar({
                 <span className="badge bg-primary-subtle text-primary rounded-pill font-monospace" style={{ fontSize: '0.75rem' }}>{messageCount} New</span>
               </div>
               <div style={{ maxHeight: '280px', overflowY: 'auto' }}>
-                {adminMessages.map((m) => (
-                  <button key={m.id} className="dropdown-item px-3 py-2 border-bottom d-flex gap-2 align-items-center text-start" style={{ whiteSpace: 'normal', cursor: 'pointer' }} onClick={() => navigateTo('messages')}>
+                {messages.map((m) => (
+                  <button key={m.id} className="dropdown-item px-3 py-2 border-bottom d-flex gap-2 align-items-center text-start" style={{ whiteSpace: 'normal', cursor: 'pointer' }} onClick={() => { onOpenMessage(m.id); setShowMessages(false); }}>
                     <img src={m.avatar} alt={m.sender} className="rounded-circle" style={{ width: '36px', height: '36px', objectFit: 'cover', flexShrink: 0 }} />
                     <div className="flex-grow-1 d-flex flex-column">
                       <div className="d-flex justify-content-between align-items-baseline">
                         <span className="fw-semibold text-primary-color" style={{ fontSize: '0.85rem' }}>{m.sender}</span>
-                        <span className="text-muted" style={{ fontSize: '0.7rem' }}>{m.time}</span>
+                        <span className="text-muted" style={{ fontSize: '0.7rem' }}>{m.thread[m.thread.length - 1].time}</span>
                       </div>
-                      <span className="text-secondary-color text-truncate" style={{ fontSize: '0.75rem', maxWidth: '210px' }}>{m.preview}</span>
+                      <span className="text-secondary-color text-truncate" style={{ fontSize: '0.75rem', maxWidth: '210px' }}>{m.thread[m.thread.length - 1].text}</span>
                     </div>
                   </button>
                 ))}

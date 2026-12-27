@@ -675,3 +675,7 @@ body {
 .sidebar-logo { color: var(--accent-primary); }
 .kpi-card { padding: 1.25rem; }
 .table-premium th, .table-premium td { padding-left: 0.75rem; padding-right: 0.75rem; }
+
+/* Message thread */
+.chat-bubble { align-self: flex-start; max-width: 80%; padding: 0.75rem 1rem; border-radius: 16px 16px 16px 4px; background: var(--bg-sidebar); white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-bubble-admin { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: #5b6239; color: #fff; }

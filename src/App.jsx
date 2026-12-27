@@ -26,7 +26,7 @@ import {
   productPerformance,
   customerGrowth
 } from './data/mockData';
-import { adminMessages } from './data/adminCenterData';
+import { initialMessages } from './data/adminCenterData';
 import { buildActivities } from './data/buildActivities';
 import { buildNotifications } from './data/buildNotifications';
 
@@ -40,6 +40,7 @@ const ADMIN_ACCOUNT = {
 
 const PRODUCTS_STORAGE_KEY = 'CommerceHub-admin-products';
 const ORDERS_STORAGE_KEY = 'CommerceHub-admin-orders';
+const MESSAGES_STORAGE_KEY = 'CommerceHub-admin-messages';
 const READ_STORAGE_KEY = 'CommerceHub-admin-read-notifications';
 
 const loadList = (key, fallback) => {
@@ -79,6 +80,8 @@ export default function App() {
   const [products, setProducts] = useState(loadStoredProducts);
   const [orders, setOrders] = useState(() => loadList(ORDERS_STORAGE_KEY, initialOrders));
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
+  const [messages, setMessages] = useState(() => loadList(MESSAGES_STORAGE_KEY, initialMessages));
+  const [openMessageId, setOpenMessageId] = useState(null);
   const [customers] = useState(initialCustomers);
 
   // Sync theme changes with DOM documentElement attributes
@@ -99,6 +102,25 @@ export default function App() {
   useEffect(() => {
     localStorage.setItem(READ_STORAGE_KEY, JSON.stringify(readIds));
   }, [readIds]);
+
+  useEffect(() => {
+    localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+  }, [messages]);
+
+  const updateMessage = (id, changes) =>
+    setMessages(prev => prev.map(m => m.id === id ? { ...m, ...changes(m) } : m));
+
+  const openMessage = (id) => {
+    setOpenMessageId(id);
+    updateMessage(id, () => ({ unread: false }));
+    setActiveTab('messages');
+  };
+
+  const sendReply = (id, text) =>
+    updateMessage(id, m => ({
+      status: 'Waiting',
+      thread: [...m.thread, { from: 'admin', text, time: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) }],
+    }));
 
   // Recalculated from current data on every render, so it is never out of date
   const activities = buildActivities(orders);
@@ -196,7 +218,14 @@ export default function App() {
       case 'notifications':
         return <NotificationsView notifications={notifications} onMarkAllRead={markAllRead} />;
       case 'messages':
-        return <MessagesView messages={adminMessages} />;
+        return <MessagesView
+            messages={messages}
+            orders={orders}
+            selectedId={openMessageId}
+            onOpen={openMessage}
+            onReply={sendReply}
+            onResolve={(id) => updateMessage(id, () => ({ status: 'Resolved' }))}
+          />;
       case 'support':
         return <SupportView />;
       default:
@@ -250,6 +279,8 @@ export default function App() {
         
         {/* Top Navbar */}
         <Navbar 
+          messages={messages}
+          onOpenMessage={openMessage}
           theme={theme}
           toggleTheme={toggleTheme}
           isMobileOpen={isMobileOpen}
