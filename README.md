@@ -22,11 +22,15 @@ CommerceHub is a modern, responsive **E-Commerce Admin Dashboard** designed to s
 
 All data is sample data. There is no backend.
 
+## Customer shop
+Open `#shop` to browse, add to cart, check out and track an order. Orders show up in the admin dashboard of the same browser. There is no backend or real payment.
+
 ## Folder structure
 ```
 src/
   components/  shared pieces (navbar, sidebar, search, invoice)
   views/       one file per screen
+  store/       customer shop
   data/        sample data
   utils/       calculations, alerts and CSV export
 ```

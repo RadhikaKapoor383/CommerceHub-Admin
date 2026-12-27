@@ -36,7 +36,11 @@ export function productSales(orders) {
   return Object.values(totals).sort((a, b) => b.sales - a.sales);
 }
 
-export const withOrderStats = (customers, orders) => customers.map((customer) => {
+const newBuyers = (customers, orders) => [...new Map(orders
+  .filter((o) => !customers.some((c) => c.email === o.email))
+  .map((o) => [o.email, { id: `CUST-${o.id}`, name: o.customerName, email: o.email, phone: 'Not given', location: o.address ?? 'Not given', status: 'Active', avatar: '/favicon.svg' }])).values()];
+
+export const withOrderStats = (customers, orders) => [...customers, ...newBuyers(customers, orders)].map((customer) => {
   const own = orders.filter((o) => o.email === customer.email);
   return {
     ...customer,

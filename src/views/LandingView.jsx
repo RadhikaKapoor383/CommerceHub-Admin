@@ -50,7 +50,8 @@ export default function LandingView({ onStart }) {
           <div>
             <h1>Run your store <em>with calm.</em></h1>
             <p>An admin dashboard for your products, orders, stock and customers.</p>
-            <button className="cl-btn" onClick={onStart}>View the demo</button>
+            <button className="cl-btn" onClick={onStart}>View the demo</button>{' '}
+            <a className="cl-btn cl-light d-inline-block text-decoration-none" href="#shop">Visit the shop</a>
           </div>
           <div className="cl-blob">
             <div className="cl-preview">

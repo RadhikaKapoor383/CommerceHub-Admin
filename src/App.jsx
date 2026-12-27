@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import Store from './store/Store';
+import { createOrder, freshenSeed } from './utils/orders';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
 
@@ -81,7 +83,7 @@ export default function App() {
     // Visitors with saved orders also get any sample orders they do not have yet.
     const seed = [...initialOrders, ...sampleOrders];
     const saved = loadList(ORDERS_STORAGE_KEY, seed);
-    return [...saved, ...seed.filter(o => !saved.some(s => s.id === o.id))];
+    return freshenSeed([...saved, ...seed.filter(o => !saved.some(s => s.id === o.id))], seed);
   });
   const [search, setSearch] = useState({ tab: '', term: '', key: 0 });
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
@@ -137,6 +139,34 @@ export default function App() {
   const handleSearch = (tab, term) => {
     setSearch(prev => ({ tab, term, key: prev.key + 1 }));
     setActiveTab(tab);
+  };
+
+  const [hash, setHash] = useState(() => window.location.hash);
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    // Picks up orders and stock changed in another tab, such as the shop.
+    const onStorage = (e) => {
+      if (e.key === ORDERS_STORAGE_KEY) setOrders(loadList(ORDERS_STORAGE_KEY, []));
+      if (e.key === PRODUCTS_STORAGE_KEY) setProducts(loadList(PRODUCTS_STORAGE_KEY, []));
+    };
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const placeOrder = (customer, lines) => {
+    const order = createOrder(orders, customer, lines);
+    setOrders(prev => [order, ...prev]);
+    setProducts(prev => prev.map(p => {
+      const line = lines.find(l => l.product.id === p.id);
+      if (!line) return p;
+      const stock = p.stock - line.quantity;
+      return { ...p, stock, status: stock === 0 ? 'Out of Stock' : p.status };
+    }));
+    return order;
   };
 
   // Recalculated from current data on every render, so it is never out of date
@@ -259,6 +289,10 @@ export default function App() {
         );
     }
   };
+
+  if (hash.startsWith('#shop')) {
+    return <Store path={hash.slice(1)} products={products} orders={orders} onPlaceOrder={placeOrder} />;
+  }
 
   if (!isAuthenticated) {
     if (!showLogin) {
