@@ -35,6 +35,12 @@
 .cl-four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; list-style: none; padding: 0; counter-reset: step; }
 ol.cl-four li { counter-increment: step; }
 ol.cl-four li::before { content: counter(step, decimal-leading-zero); font: 600 2rem 'Cormorant Garamond', serif; }
+.cl-four > * { border-radius: 16px; padding: 28px 22px; }
+.cl-four h3 { font-size: 1.5rem; }
+.cl-four p { margin: 0; }
+.cl-sand .cl-four > * { background: var(--cl-paper); border: 1px solid #ded5c0; }
+.cl-olive .cl-four > * { background: var(--cl-paper); color: var(--cl-ink); }
+ol.cl-four li::before { display: block; color: var(--cl-clay); margin-bottom: 6px; }
 .cl-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 .cl-cards article { background: var(--cl-sand); border-radius: 14px; padding: 20px; transition: transform .2s; }
 .cl-cards article:hover { transform: translateY(-6px); }
@@ -46,6 +52,7 @@ ol.cl-four li::before { content: counter(step, decimal-leading-zero); font: 600 
   .cl-hero-grid, .cl-about, .cl-cards { grid-template-columns: 1fr; }
   .cl-four { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 520px) { .cl-four { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) {
   .cl-hero h1, .cl-hero p, .cl-preview { animation: cl-rise .7s ease-out both; }
   .cl-hero .cl-bars i { animation: cl-grow .9s .2s ease-out both; }

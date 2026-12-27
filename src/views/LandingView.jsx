@@ -29,8 +29,8 @@ const Bars = ({ values }) => (
   </div>
 );
 
-const Wave = ({ fill }) => (
-  <svg className="cl-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style={{ fill }}>
+const Wave = ({ fill, bg }) => (
+  <svg className="cl-wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true" style={{ fill, background: bg }}>
     <path d="M0 30 C240 70 480 0 760 24 C1040 48 1220 56 1440 14 V60 H0Z" />
   </svg>
 );
@@ -82,7 +82,7 @@ export default function LandingView({ onStart }) {
         </div>
       </section>
 
-      <Wave fill="var(--cl-olive)" />
+      <Wave fill="var(--cl-olive)" bg="var(--cl-sand)" />
       <section id="process" className="cl-band cl-olive">
         <div className="cl-wrap">
           <h2>A simple flow for your day</h2>

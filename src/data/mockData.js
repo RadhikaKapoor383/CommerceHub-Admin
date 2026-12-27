@@ -298,44 +298,6 @@ export const initialCustomers = [
   }
 ];
 
-export const mockActivities = [
-  {
-    id: "act-1",
-    type: "order",
-    title: "New order ORD-9821 placed by Eleanor Vance",
-    time: "10 mins ago",
-    color: "primary"
-  },
-  {
-    id: "act-2",
-    type: "product",
-    title: "Product 'Quantum Sound Headphones' is now Out of Stock",
-    time: "45 mins ago",
-    color: "danger"
-  },
-  {
-    id: "act-3",
-    type: "customer",
-    title: "New customer profile created for Aaliyah Jackson",
-    time: "2 hours ago",
-    color: "info"
-  },
-  {
-    id: "act-4",
-    type: "order",
-    title: "Order ORD-9820 status updated to Shipped",
-    time: "3 hours ago",
-    color: "success"
-  },
-  {
-    id: "act-5",
-    type: "system",
-    title: "Stripe payout of $14,250.00 initiated successfully",
-    time: "6 hours ago",
-    color: "warning"
-  }
-];
-
 export const analyticsTimeline = [
   { month: "Jan", revenue: 42000, orders: 310, signups: 140 },
   { month: "Feb", revenue: 58000, orders: 420, signups: 180 },

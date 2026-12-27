@@ -22,12 +22,12 @@ import {
   initialProducts, 
   initialOrders, 
   initialCustomers, 
-  mockActivities,
   analyticsTimeline,
   productPerformance,
   customerGrowth
 } from './data/mockData';
 import { adminMessages } from './data/adminCenterData';
+import { buildActivities } from './data/buildActivities';
 import { buildNotifications } from './data/buildNotifications';
 
 const ADMIN_ACCOUNT = {
@@ -80,7 +80,6 @@ export default function App() {
   const [orders, setOrders] = useState(() => loadList(ORDERS_STORAGE_KEY, initialOrders));
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
   const [customers] = useState(initialCustomers);
-  const [activities] = useState(mockActivities);
 
   // Sync theme changes with DOM documentElement attributes
   useEffect(() => {
@@ -102,6 +101,7 @@ export default function App() {
   }, [readIds]);
 
   // Recalculated from current data on every render, so it is never out of date
+  const activities = buildActivities(orders);
   const notifications = buildNotifications(products, orders, readIds);
   const unreadCount = notifications.filter(n => n.unread).length;
   const markAllRead = () => setReadIds(notifications.map(n => n.id));
