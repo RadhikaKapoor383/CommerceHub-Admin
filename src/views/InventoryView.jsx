@@ -110,7 +110,7 @@ export default function InventoryView({ products, setProducts }) {
         {/* Total Stock Items */}
         <div className="col-12 col-sm-6 col-md-3">
           <div className="glass-card p-3.5 h-100 d-flex align-items-center gap-3">
-            <div className="kpi-icon-wrapper" style={{ backgroundColor: 'rgba(99,102,241,0.1)', color: 'var(--accent-primary)' }}>
+            <div className="kpi-icon-wrapper" style={{ backgroundColor: 'rgba(116,124,73,0.1)', color: 'var(--accent-primary)' }}>
               <RotateCcw size={22} />
             </div>
             <div>

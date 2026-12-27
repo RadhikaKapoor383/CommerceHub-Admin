@@ -38,7 +38,7 @@ export default function ProfileView({ adminName, adminEmail, adminRole, adminIni
           return (
             <div key={item.label} className="col-12 col-md-4">
               <div className="glass-card p-4 h-100">
-                <div className="kpi-icon-wrapper mb-3" style={{ background: 'rgba(99, 102, 241, 0.12)', color: 'var(--accent-primary)' }}>
+                <div className="kpi-icon-wrapper mb-3" style={{ background: 'rgba(116,124,73, 0.12)', color: 'var(--accent-primary)' }}>
                   <Icon size={22} />
                 </div>
                 <span className="text-secondary-color d-block mb-1 small fw-semibold">{item.label}</span>

@@ -32,7 +32,7 @@ export default function CustomersView({ customers }) {
   const activeCustomersCount = customers.filter(c => c.status === 'Active').length;
 
   const stats = [
-    { title: 'Total Members', value: customers.length, icon: User, color: 'rgba(99,102,241,0.1)', textColor: 'var(--accent-primary)', change: '+12.4% MoM' },
+    { title: 'Total Members', value: customers.length, icon: User, color: 'rgba(116,124,73,0.1)', textColor: 'var(--accent-primary)', change: '+12.4% MoM' },
     { title: 'Active Members', value: activeCustomersCount, icon: TrendingUp, color: 'rgba(16,185,129,0.1)', textColor: 'var(--accent-success)', change: '+8.2% MoM' },
     { title: 'Avg Lifetime Value', value: `$${avgLTV.toFixed(2)}`, icon: DollarSign, color: 'rgba(6,182,212,0.1)', textColor: 'var(--accent-info)', change: '+4.5% MoM' }
   ];

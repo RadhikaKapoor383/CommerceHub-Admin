@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { LockKeyhole, Mail, Moon, ShieldCheck, Sun } from 'lucide-react';
 
-export default function LoginView({ theme, toggleTheme, onLogin, adminName, adminInitials }) {
+export default function LoginView({ theme, toggleTheme, onLogin, adminInitials }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -41,10 +41,11 @@ export default function LoginView({ theme, toggleTheme, onLogin, adminName, admi
               Admin access
             </span>
           </div>
-          <h1 className="login-title">Welcome back, {adminName}</h1>
+          <h1 className="login-title">Welcome back</h1>
           <p className="text-secondary-color mb-0">
             Sign in to manage products, orders, customers, and store analytics.
           </p>
+          <p className="text-secondary-color mt-2 mb-0">Demo login: radhika@admin.com / admin123</p>
         </div>
 
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">

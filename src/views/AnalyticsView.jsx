@@ -38,7 +38,7 @@ export default function AnalyticsView({
       isPositive: true,
       prevValue: "$89,000.00",
       icon: DollarSign,
-      color: "rgba(99, 102, 241, 0.1)",
+      color: "rgba(116,124,73, 0.1)",
       textColor: "var(--accent-primary)"
     },
     {

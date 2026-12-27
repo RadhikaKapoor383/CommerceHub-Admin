@@ -11,6 +11,7 @@ import InventoryView from './views/InventoryView';
 import AnalyticsView from './views/AnalyticsView';
 import SettingsView from './views/SettingsView';
 import LoginView from './views/LoginView';
+import LandingView from './views/LandingView';
 import ProfileView from './views/ProfileView';
 import NotificationsView from './views/NotificationsView';
 import MessagesView from './views/MessagesView';
@@ -59,7 +60,8 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const [theme, setTheme] = useState('dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('CommerceHub-admin-theme') || 'light');
+  const [showLogin, setShowLogin] = useState(false);
 
   // Global Mock States to enable cross-panel CRUD interactions!
   const [products, setProducts] = useState(loadStoredProducts);
@@ -71,6 +73,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.setAttribute('data-bs-theme', theme);
+    localStorage.setItem('CommerceHub-admin-theme', theme);
   }, [theme]);
 
   useEffect(() => {
@@ -99,6 +102,7 @@ export default function App() {
   const handleLogout = () => {
     localStorage.removeItem('CommerceHub-admin-auth');
     setIsAuthenticated(false);
+    setShowLogin(false);
     setIsMobileOpen(false);
     setActiveTab('dashboard');
   };
@@ -185,7 +189,12 @@ export default function App() {
   };
 
   if (!isAuthenticated) {
+    if (!showLogin) {
+      return <LandingView onStart={() => setShowLogin(true)} />;
+    }
     return (
+      <>
+      <button type="button" className="btn btn-link cl-back" onClick={() => setShowLogin(false)}>Back to home</button>
       <LoginView
         theme={theme}
         toggleTheme={toggleTheme}
@@ -193,6 +202,7 @@ export default function App() {
         adminName={ADMIN_ACCOUNT.name}
         adminInitials={ADMIN_ACCOUNT.initials}
       />
+      </>
     );
   }
 

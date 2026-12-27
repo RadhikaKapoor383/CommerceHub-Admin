@@ -53,7 +53,7 @@ export default function OrdersView({ orders, setOrders }) {
     switch (status) {
       case 'Delivered': return <span className="badge-premium badge-premium-success">Delivered</span>;
       case 'Shipped': return <span className="badge-premium badge-premium-info">Shipped</span>;
-      case 'Processing': return <span className="badge-premium badge-premium-primary" style={{ color: 'var(--accent-primary)', border: '1px solid rgba(99,102,241,0.2)', backgroundColor: 'rgba(99,102,241,0.08)' }}>Processing</span>;
+      case 'Processing': return <span className="badge-premium badge-premium-primary" style={{ color: 'var(--accent-primary)', border: '1px solid rgba(116,124,73,0.2)', backgroundColor: 'rgba(116,124,73,0.08)' }}>Processing</span>;
       case 'Pending': return <span className="badge-premium badge-premium-warning">Pending</span>;
       case 'Cancelled': return <span className="badge-premium badge-premium-danger">Cancelled</span>;
       default: return <span className="badge-premium badge-premium-muted">{status}</span>;

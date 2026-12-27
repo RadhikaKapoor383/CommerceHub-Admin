@@ -63,7 +63,7 @@ export default function DashboardView({
       change: "+14.3%",
       isPositive: true,
       icon: DollarSign,
-      color: "rgba(99, 102, 241, 0.12)",
+      color: "rgba(116,124,73, 0.12)",
       textColor: "var(--accent-primary)",
       desc: "vs. previous month"
     },
@@ -113,7 +113,7 @@ export default function DashboardView({
   const COLORS = {
     Pending: '#f59e0b',    // Amber
     Processing: '#06b6d4', // Cyan
-    Shipped: '#6366f1',    // Indigo
+    Shipped: '#7a8250',    // Olive
     Delivered: '#10b981',  // Emerald
     Cancelled: '#ef4444'   // Rose
   };
