@@ -12,6 +12,11 @@ CommerceHub is a modern, responsive **E-Commerce Admin Dashboard** designed to s
 **GitHub Repository:** https://github.com/RadhikaKapoor383/CommerceHub-Admin
 
 ---
+## Admin dashboard
+![Dashboard with totals, revenue chart and order status](docs/screenshots/dashboard.png)
+![Orders list with filters and CSV export](docs/screenshots/orders.png)
+![Analytics with 7, 30 and 90 day ranges](docs/screenshots/analytics.png)
+
 ## What works
 - Search across orders, products and customers
 - Products, orders and stock management, saved in the browser
