@@ -20,6 +20,14 @@ export default function Store({ path, products, onTrack, onPlaceOrder }) {
   const [cart, setCart] = useState(loadCart);
   useEffect(() => localStorage.setItem(CART_KEY, JSON.stringify(cart)), [cart]);
 
+  // The message at the bottom of the screen after an item is added.
+  const [notice, setNotice] = useState(null);
+  useEffect(() => {
+    if (!notice) return undefined;
+    const timer = setTimeout(() => setNotice(null), 3000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const onSale = products.filter((p) => p.status !== 'Draft');
   // Quantities never go above the stock that is left.
   const lines = Object.entries(cart)
@@ -33,7 +41,10 @@ export default function Store({ path, products, onTrack, onPlaceOrder }) {
     if (quantity < 1) delete next[id];
     return next;
   });
-  const addToCart = (product) => setQuantity(product.id, Math.min((cart[product.id] || 0) + 1, product.stock));
+  const addToCart = (product) => {
+    setQuantity(product.id, Math.min((cart[product.id] || 0) + 1, product.stock));
+    setNotice({ name: product.name, key: Date.now() });
+  };
 
   const [, page, id] = path.split('/');
   let view = <Catalog products={onSale} cart={cart} onAdd={addToCart} />;
@@ -57,6 +68,14 @@ export default function Store({ path, products, onTrack, onPlaceOrder }) {
         </a>
       </nav>
       <main className="shop-main">{view}</main>
+      <div role="status" aria-live="polite">
+        {notice && page !== 'cart' && (
+          <div key={notice.key} className="shop-toast">
+            <span>{notice.name} added to your cart</span>
+            <a href="#shop/cart">View cart</a>
+          </div>
+        )}
+      </div>
       <footer className="shop-footer">Demo shop. No real payments. <a href="#">Store admin</a></footer>
     </div>
   );
