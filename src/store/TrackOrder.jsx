@@ -1,15 +1,22 @@
 import { useState } from 'react';
 
-export default function TrackOrder({ orders }) {
+export default function TrackOrder({ onTrack }) {
   const [id, setId] = useState('');
   const [email, setEmail] = useState('');
-  const [asked, setAsked] = useState(null);
-  const order = asked && orders.find((o) => o.id === asked.id && o.email.toLowerCase() === asked.email);
+  const [order, setOrder] = useState(null);
+  const [message, setMessage] = useState('');
 
   return (
-    <form className="shop-panel" onSubmit={(e) => {
+    <form className="shop-panel" onSubmit={async (e) => {
       e.preventDefault();
-      setAsked({ id: id.trim().toUpperCase(), email: email.trim().toLowerCase() });
+      setMessage('');
+      try {
+        const found = await onTrack(id.trim().toUpperCase(), email.trim().toLowerCase());
+        setOrder(found || null);
+        if (!found) setMessage('No order matches that number and email.');
+      } catch {
+        setMessage('Could not check the order. Try again.');
+      }
     }}>
       <h1>Track your order</h1>
       <label>Order number
@@ -19,7 +26,7 @@ export default function TrackOrder({ orders }) {
         <input required type="email" className="form-control form-control-custom" value={email} onChange={(e) => setEmail(e.target.value)} />
       </label>
       <button type="submit" className="shop-btn">Check status</button>
-      {asked && !order && <p className="mt-3">No order matches that number and email.</p>}
+      {message && <p className="mt-3">{message}</p>}
       {order && (
         <div className="mt-3">
           <p><strong>{order.id}: {order.status}</strong>, ${order.total.toFixed(2)}</p>

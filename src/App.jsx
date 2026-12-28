@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { supabase, fetchRows, isAdminSession, placeOrderRemote, signInAdmin, trackOrderRemote } from './data/backend';
+import { useCloudSync } from './utils/useCloudSync';
 import Store from './store/Store';
 import { createOrder, freshenSeed } from './utils/orders';
 import Sidebar from './components/Sidebar';
@@ -69,7 +71,7 @@ const loadStoredProducts = () => {
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    return localStorage.getItem('CommerceHub-admin-auth') === 'true';
+    return !supabase && localStorage.getItem('CommerceHub-admin-auth') === 'true';
   });
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -78,8 +80,9 @@ export default function App() {
   const [showLogin, setShowLogin] = useState(false);
 
   // Global Mock States to enable cross-panel CRUD interactions!
-  const [products, setProducts] = useState(loadStoredProducts);
+  const [products, setProducts] = useState(() => (supabase ? [] : loadStoredProducts()));
   const [orders, setOrders] = useState(() => {
+    if (supabase) return [];
     // Visitors with saved orders also get any sample orders they do not have yet.
     const seed = [...initialOrders, ...sampleOrders];
     const saved = loadList(ORDERS_STORAGE_KEY, seed);
@@ -89,7 +92,7 @@ export default function App() {
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
   const [messages, setMessages] = useState(() => loadList(MESSAGES_STORAGE_KEY, initialMessages));
   const [openMessageId, setOpenMessageId] = useState(null);
-  const [customers] = useState(initialCustomers);
+  const [customers] = useState(supabase ? [] : initialCustomers);
 
   // Sync theme changes with DOM documentElement attributes
   useEffect(() => {
@@ -99,11 +102,11 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
+    if (!supabase) localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(products));
   }, [products]);
 
   useEffect(() => {
-    localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
+    if (!supabase) localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
   }, [orders]);
 
   useEffect(() => {
@@ -146,8 +149,8 @@ export default function App() {
     const onHash = () => setHash(window.location.hash);
     // Picks up orders and stock changed in another tab, such as the shop.
     const onStorage = (e) => {
-      if (e.key === ORDERS_STORAGE_KEY) setOrders(loadList(ORDERS_STORAGE_KEY, []));
-      if (e.key === PRODUCTS_STORAGE_KEY) setProducts(loadList(PRODUCTS_STORAGE_KEY, []));
+      if (!supabase && e.key === ORDERS_STORAGE_KEY) setOrders(loadList(ORDERS_STORAGE_KEY, []));
+      if (!supabase && e.key === PRODUCTS_STORAGE_KEY) setProducts(loadList(PRODUCTS_STORAGE_KEY, []));
     };
     window.addEventListener('hashchange', onHash);
     window.addEventListener('storage', onStorage);
@@ -157,7 +160,25 @@ export default function App() {
     };
   }, []);
 
-  const placeOrder = (customer, lines) => {
+  useCloudSync({ isAdmin: isAuthenticated, seedProducts: initialProducts, products, setProducts, orders, setOrders });
+
+  const inShop = hash.startsWith('#shop');
+  useEffect(() => {
+    if (supabase) isAdminSession().then(setIsAuthenticated).catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (supabase && inShop && !isAuthenticated) fetchRows('products').then(setProducts).catch(() => {});
+  }, [inShop, isAuthenticated, hash]);
+
+  const trackOrder = async (id, email) =>
+    supabase ? trackOrderRemote(id, email) : orders.find(o => o.id === id && o.email.toLowerCase() === email);
+
+  const placeOrder = async (customer, lines) => {
+    if (supabase) {
+      const placed = await placeOrderRemote(customer, lines);
+      setProducts(await fetchRows('products'));
+      return placed;
+    }
     const order = createOrder(orders, customer, lines);
     setOrders(prev => [order, ...prev]);
     setProducts(prev => prev.map(p => {
@@ -179,10 +200,17 @@ export default function App() {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
   };
 
-  const handleLogin = ({ email, password }) => {
+  const handleLogin = async ({ email, password }) => {
     const isAdmin =
       email.trim().toLowerCase() === ADMIN_ACCOUNT.email &&
       password === ADMIN_ACCOUNT.password;
+
+    if (supabase) {
+      if (!(await signInAdmin(email.trim(), password))) return false;
+      setIsAuthenticated(true);
+      setActiveTab('dashboard');
+      return true;
+    }
 
     if (!isAdmin) {
       return false;
@@ -195,6 +223,10 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    if (supabase) {
+      supabase.auth.signOut();
+      setOrders([]);
+    }
     localStorage.removeItem('CommerceHub-admin-auth');
     setIsAuthenticated(false);
     setShowLogin(false);
@@ -291,7 +323,7 @@ export default function App() {
   };
 
   if (hash.startsWith('#shop')) {
-    return <Store path={hash.slice(1)} products={products} orders={orders} onPlaceOrder={placeOrder} />;
+    return <Store path={hash.slice(1)} products={products} onTrack={trackOrder} onPlaceOrder={placeOrder} />;
   }
 
   if (!isAuthenticated) {

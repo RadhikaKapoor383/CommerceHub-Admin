@@ -25,6 +25,14 @@ All data is sample data. There is no backend.
 ## Customer shop
 Open `#shop` to browse, add to cart, check out and track an order. Orders show up in the admin dashboard of the same browser. There is no backend or real payment.
 
+## Backend (optional)
+1. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
+2. Under Authentication, add your admin user and turn off new sign-ups.
+3. In the SQL Editor run: `insert into admins select id from auth.users where email = 'YOUR_EMAIL';`
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` and in Vercel, then redeploy. Never use the service_role key here.
+
+Without these keys the app runs as a browser-only demo.
+
 ## Folder structure
 ```
 src/

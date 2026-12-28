@@ -5,6 +5,8 @@ const FIELDS = [['name', 'Full name', 'text'], ['email', 'Email', 'email'], ['ad
 export default function Cart({ lines, setQuantity, onPlace }) {
   const [customer, setCustomer] = useState({ name: '', email: '', address: '' });
   const [placed, setPlaced] = useState(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
   const total = lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0);
 
   if (placed) {
@@ -18,9 +20,17 @@ export default function Cart({ lines, setQuantity, onPlace }) {
   }
   if (lines.length === 0) return <p>Your cart is empty. <a href="#shop">Browse products</a></p>;
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (Object.values(customer).every((v) => v.trim())) setPlaced(onPlace(customer));
+    if (busy || !Object.values(customer).every((v) => v.trim())) return;
+    setBusy(true);
+    setError('');
+    try {
+      setPlaced(await onPlace(customer));
+    } catch (failure) {
+      setError(failure.message);
+    }
+    setBusy(false);
   };
 
   return (
@@ -47,7 +57,8 @@ export default function Cart({ lines, setQuantity, onPlace }) {
           </label>
         ))}
         <p>Payment: cash on delivery. This is a demo, so use made-up details.</p>
-        <button type="submit" className="shop-btn">Place order</button>
+        {error && <p role="alert" className="text-danger">{error}</p>}
+        <button type="submit" className="shop-btn" disabled={busy}>Place order</button>
       </form>
     </div>
   );

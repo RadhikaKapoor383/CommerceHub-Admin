@@ -25,7 +25,7 @@ export default function CustomersView({ customers, initialSearch = '' }) {
 
   // Stats calculation
   const totalLTV = customers.reduce((sum, c) => sum + c.totalSpend, 0);
-  const avgLTV = totalLTV / customers.length;
+  const avgLTV = totalLTV / (customers.length || 1);
   const activeCustomersCount = customers.filter(c => c.status === 'Active').length;
 
   const stats = [

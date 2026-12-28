@@ -16,7 +16,7 @@ const loadCart = () => {
   }
 };
 
-export default function Store({ path, products, orders, onPlaceOrder }) {
+export default function Store({ path, products, onTrack, onPlaceOrder }) {
   const [cart, setCart] = useState(loadCart);
   useEffect(() => localStorage.setItem(CART_KEY, JSON.stringify(cart)), [cart]);
 
@@ -39,13 +39,13 @@ export default function Store({ path, products, orders, onPlaceOrder }) {
   let view = <Catalog products={onSale} cart={cart} onAdd={addToCart} />;
   if (page === 'product') view = <ProductPage product={onSale.find((p) => p.id === id)} cart={cart} onAdd={addToCart} />;
   if (page === 'cart') {
-    view = <Cart lines={lines} setQuantity={setQuantity} onPlace={(customer) => {
-      const order = onPlaceOrder(customer, lines);
+    view = <Cart lines={lines} setQuantity={setQuantity} onPlace={async (customer) => {
+      const order = await onPlaceOrder(customer, lines);
       setCart({});
       return order;
     }} />;
   }
-  if (page === 'track') view = <TrackOrder orders={orders} />;
+  if (page === 'track') view = <TrackOrder onTrack={onTrack} />;
 
   return (
     <div className="shop">

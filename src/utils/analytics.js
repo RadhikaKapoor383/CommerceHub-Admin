@@ -5,7 +5,7 @@ const label = (time) => new Date(time).toLocaleDateString('en-US', { month: 'sho
 
 // Ranges end on the newest order, because the sample data does not move with the calendar.
 export function ordersInRange(orders, days) {
-  const end = Math.max(...orders.map((o) => toTime(o.date)));
+  const end = orders.length ? Math.max(...orders.map((o) => toTime(o.date))) : toTime(new Date().toISOString().slice(0, 10));
   const start = end - (days - 1) * DAY;
   const list = orders.filter((o) => toTime(o.date) >= start);
   return { list, start, end, rangeLabel: `${label(start)} to ${label(end)}` };

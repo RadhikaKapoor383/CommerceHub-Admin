@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { LockKeyhole, Mail, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { supabase } from '../data/backend';
 
 export default function LoginView({ theme, toggleTheme, onLogin, adminInitials }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
 
-    const didLogin = onLogin({ email, password });
+    const didLogin = await onLogin({ email, password });
     if (!didLogin) {
       setError('Only the configured admin account can access this dashboard.');
     }
@@ -45,7 +46,7 @@ export default function LoginView({ theme, toggleTheme, onLogin, adminInitials }
           <p className="text-secondary-color mb-0">
             Sign in to manage products, orders, customers, and store analytics.
           </p>
-          <p className="text-secondary-color mt-2 mb-0">Demo login: radhika@admin.com / admin123</p>
+          {!supabase && <p className="text-secondary-color mt-2 mb-0">Demo login: radhika@admin.com / admin123</p>}
         </div>
 
         <form onSubmit={handleSubmit} className="d-flex flex-column gap-3">
