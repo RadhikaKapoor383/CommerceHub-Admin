@@ -12,7 +12,7 @@ import {
 import { downloadCsv } from '../utils/csv';
 import Invoice from '../components/Invoice';
 
-export default function OrdersView({ orders, setOrders, initialSearch = '' }) {
+export default function OrdersView({ orders, setOrders, onCancel, initialSearch = '' }) {
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedStatus, setSelectedStatus] = useState('All');
   const [currentPage, setCurrentPage] = useState(1);
@@ -112,6 +112,7 @@ export default function OrdersView({ orders, setOrders, initialSearch = '' }) {
     };
 
     setSelectedOrder(updatedOrder);
+    if (newStatus === 'Cancelled') onCancel(selectedOrder.items);
     setOrders(prev => prev.map(o => o.id === selectedOrder.id ? updatedOrder : o));
   };
 

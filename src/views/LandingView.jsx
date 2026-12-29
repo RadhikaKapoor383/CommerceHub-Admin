@@ -12,7 +12,7 @@ const AREAS = [
   ['Analytics', 'Review sales and customer growth charts.'],
 ];
 const STEPS = [
-  ['Sign in', 'Use the demo account on the login screen.'],
+  ['Sign in', 'Use your admin account.'],
   ['Add products', 'Build your catalogue with prices and stock.'],
   ['Manage orders', 'Move orders through their stages.'],
   ['Review results', 'Check the charts and plan restocking.'],
@@ -44,14 +44,14 @@ export default function LandingView({ onStart }) {
           <a href="#about">About</a>
           <a href="#manage">Features</a>
           <a href="#process">Process</a>
-          <button className="cl-btn" onClick={onStart}>Sign in</button>
+          <button className="cl-btn" onClick={onStart}>Admin sign in</button>
         </nav>
         <div className="cl-wrap cl-hero-grid">
           <div>
             <h1>Run your store <em>with calm.</em></h1>
             <p>An admin dashboard for your products, orders, stock and customers.</p>
-            <button className="cl-btn" onClick={onStart}>View the demo</button>{' '}
-            <a className="cl-btn cl-light d-inline-block text-decoration-none" href="#shop">Visit the shop</a>
+            <a className="cl-btn d-inline-block text-decoration-none" href="#shop">Visit the shop</a>{' '}
+            <button className="cl-btn cl-light" onClick={onStart}>Admin sign in</button>
           </div>
           <div className="cl-blob">
             <div className="cl-preview">
@@ -66,7 +66,7 @@ export default function LandingView({ onStart }) {
       <section id="about" className="cl-wrap cl-about">
         <div>
           <h2>Built for daily work. <em>Made to stay simple.</em></h2>
-          <p>CommerceHub is a front-end demo of a store admin panel, using sample data.</p>
+          <p>A customer shop and a store admin panel, built with React and Supabase.</p>
         </div>
         <ul>
           {POINTS.map(([t, d]) => <li key={t}><b>{t}</b><span>{d}</span></li>)}
@@ -109,8 +109,8 @@ export default function LandingView({ onStart }) {
       <Wave fill="var(--cl-clay)" />
       <section className="cl-band cl-clay">
         <h2>Take a look around</h2>
-        <p>The demo login is shown on the next screen.</p>
-        <button className="cl-btn cl-light" onClick={onStart}>Open the demo</button>
+        <p>Browse the shop and place a test order.</p>
+        <a className="cl-btn cl-light d-inline-block text-decoration-none" href="#shop">Visit the shop</a>
       </section>
 
       <footer className="cl-olive cl-footer">

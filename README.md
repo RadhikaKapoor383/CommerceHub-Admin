@@ -23,15 +23,16 @@ CommerceHub is a modern, responsive **E-Commerce Admin Dashboard** designed to s
 - Totals and reports worked out from the orders, with 7, 30 and 90 day ranges
 - CSV export and printable invoices
 - Alerts for pending orders and low stock
-- Demo inbox with saved replies, quick replies and search
+- Customer messages with replies, quick replies and search
+- Cancelled orders return their stock
 
-All data is sample data. There is no backend.
+With Supabase configured, orders, products and messages are shared through a database. Without it, the app is a browser-only demo with sample data.
 
 ## Customer shop
-Open `#shop` to browse, add to cart, check out and track an order. Orders show up in the admin dashboard of the same browser. There is no backend or real payment.
+Open `#shop` to browse, add to cart, check out and track an order. With Supabase set up, orders reach the dashboard from any device. There is no real payment.
 
 ## Backend (optional)
-1. Create a Supabase project and run `supabase/schema.sql` in its SQL Editor.
+1. Create a Supabase project and run `supabase/schema.sql` and then `supabase/messages.sql` in its SQL Editor.
 2. Under Authentication, add your admin user and turn off new sign-ups.
 3. In the SQL Editor run: `insert into admins select id from auth.users where email = 'YOUR_EMAIL';`
 4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env.local` and in Vercel, then redeploy. Never use the service_role key here.

@@ -45,6 +45,15 @@ const ADMIN_ACCOUNT = {
 const PRODUCTS_STORAGE_KEY = 'CommerceHub-admin-products';
 const ORDERS_STORAGE_KEY = 'CommerceHub-admin-orders';
 const MESSAGES_STORAGE_KEY = 'CommerceHub-admin-messages';
+const SETTINGS_STORAGE_KEY = 'CommerceHub-admin-settings';
+const DEFAULT_SETTINGS = { storeName: 'CommerceHub', alerts: { Orders: true, Inventory: true, Messages: true } };
+const loadSettings = () => {
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY)) };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+};
 const READ_STORAGE_KEY = 'CommerceHub-admin-read-notifications';
 
 const loadList = (key, fallback) => {
@@ -92,6 +101,7 @@ export default function App() {
   const [search, setSearch] = useState({ tab: '', term: '', key: 0 });
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
   const [messages, setMessages] = useState(() => (supabase ? [] : loadList(MESSAGES_STORAGE_KEY, initialMessages)));
+  const [settings, setSettings] = useState(loadSettings);
   const [openMessageId, setOpenMessageId] = useState(null);
   const [customers] = useState(supabase ? [] : initialCustomers);
 
@@ -117,6 +127,17 @@ export default function App() {
   useEffect(() => {
     if (!supabase) localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
   }, [messages]);
+
+  useEffect(() => {
+    localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+  }, [settings]);
+
+  // A cancelled order puts its items back on the shelf.
+  const restock = (items) => setProducts(prev => prev.map(p => {
+    const quantity = items.filter(i => i.name === p.name).reduce((sum, i) => sum + i.quantity, 0);
+    if (!quantity) return p;
+    return { ...p, stock: Number(p.stock) + quantity, status: p.status === 'Out of Stock' ? 'Active' : p.status };
+  }));
 
   const updateMessage = (id, changes) =>
     setMessages(prev => prev.map(m => m.id === id ? { ...m, ...changes(m) } : m));
@@ -207,7 +228,8 @@ export default function App() {
 
   // Recalculated from current data on every render, so it is never out of date
   const activities = buildActivities(orders);
-  const notifications = buildNotifications(products, orders, readIds, messages);
+  const notifications = buildNotifications(products, orders, readIds, messages)
+    .filter(n => settings.alerts[n.type]);
   const unreadCount = notifications.filter(n => n.unread).length;
   const markAllRead = () => setReadIds(notifications.map(n => n.id));
 
@@ -278,6 +300,7 @@ export default function App() {
             initialSearch={searchFor('orders')}
             orders={orders}
             setOrders={setOrders}
+            onCancel={restock}
           />
         );
       case 'customers':
@@ -300,10 +323,11 @@ export default function App() {
           <AnalyticsView orders={orders} />
         );
       case 'settings':
-        return <SettingsView adminName={ADMIN_ACCOUNT.name} adminEmail={ADMIN_ACCOUNT.email} adminRole={ADMIN_ACCOUNT.role} />;
+        return <SettingsView settings={settings} onSave={setSettings} />;
       case 'profile':
         return (
           <ProfileView
+            storeName={settings.storeName}
             adminName={ADMIN_ACCOUNT.name}
             adminEmail={ADMIN_ACCOUNT.email}
             adminRole={ADMIN_ACCOUNT.role}

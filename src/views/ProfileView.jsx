@@ -1,9 +1,9 @@
 import { Mail, ShieldCheck, Store, UserRound } from 'lucide-react';
 
-export default function ProfileView({ adminName, adminEmail, adminRole, adminInitials }) {
+export default function ProfileView({ adminName, adminEmail, adminRole, adminInitials, storeName }) {
   const stats = [
     { label: 'Role', value: adminRole, icon: ShieldCheck },
-    { label: 'Primary Store', value: 'CommerceHub Premium Shop', icon: Store },
+    { label: 'Primary Store', value: storeName, icon: Store },
     { label: 'Contact', value: adminEmail, icon: Mail }
   ];
 
@@ -27,7 +27,7 @@ export default function ProfileView({ adminName, adminEmail, adminRole, adminIni
               <span className="badge-premium badge-premium-info">Owner Profile</span>
             </div>
             <h3 className="fw-bold mb-1">{adminName}</h3>
-            <p className="text-secondary-color mb-0">{adminRole} for CommerceHub Premium Shop</p>
+            <p className="text-secondary-color mb-0">{adminRole} for {storeName}</p>
           </div>
         </div>
       </div>
