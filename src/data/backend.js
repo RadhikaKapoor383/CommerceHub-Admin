@@ -17,7 +17,7 @@ export const fetchRows = async (table) =>
 
 export async function saveRows(table, changed, removed) {
   if (changed.length) {
-    const rows = changed.map((item) => ({ id: item.id, data: item, ...(table === 'orders' && { email: item.email }) }));
+    const rows = changed.map((item) => ({ id: item.id, data: item, ...(table !== 'products' && { email: item.email }) }));
     await unwrap(supabase.from(table).upsert(rows));
   }
   if (removed.length) await unwrap(supabase.from(table).delete().in('id', removed));
@@ -44,3 +44,8 @@ export const placeOrderRemote = (customer, lines) => unwrap(supabase.rpc('place_
 }));
 
 export const trackOrderRemote = (id, email) => unwrap(supabase.rpc('track_order', { order_id: id, order_email: email }));
+
+export const sendMessageRemote = ({ name, email, body }) =>
+  unwrap(supabase.rpc('send_message', { customer_name: name, customer_email: email, body }));
+
+export const readMessageRemote = (id, email) => unwrap(supabase.rpc('read_message', { message_id: id, message_email: email }));

@@ -683,3 +683,7 @@ body {
 /* Global search */
 .global-search { width: min(320px, 38vw); }
 .global-search-results { max-height: 70vh; overflow-y: auto; min-width: 240px; }
+
+/* Back button on the login screen */
+.back-home { position: fixed; top: 1rem; left: 1rem; z-index: 30; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1.1rem; border-radius: 999px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--accent-primary); font-weight: 600; font-size: 0.9rem; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+.back-home:hover, .back-home:focus-visible { border-color: var(--accent-primary); }

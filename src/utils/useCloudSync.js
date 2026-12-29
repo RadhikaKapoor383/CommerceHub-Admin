@@ -4,8 +4,8 @@ import { fetchRows, saveRows, supabase } from '../data/backend';
 const snapshot = (list) => new Map(list.map((item) => [item.id, JSON.stringify(item)]));
 
 // Loads the admin's data and saves only the rows the admin changes.
-export function useCloudSync({ isAdmin, seedProducts, products, setProducts, orders, setOrders }) {
-  const saved = useRef({ products: null, orders: null });
+export function useCloudSync({ isAdmin, seedProducts, products, setProducts, orders, setOrders, messages, setMessages }) {
+  const saved = useRef({ products: null, orders: null, messages: null });
   const queue = useRef(Promise.resolve());
 
   const run = useCallback((task) => {
@@ -18,10 +18,13 @@ export function useCloudSync({ isAdmin, seedProducts, products, setProducts, ord
       await saveRows('products', seedProducts, []);
       p = seedProducts;
     }
-    saved.current = { products: snapshot(p), orders: snapshot(o) };
+    // Kept separate, so the dashboard still works before messages.sql has been run.
+    const m = await fetchRows('messages').catch(() => null);
+    saved.current = { products: snapshot(p), orders: snapshot(o), messages: m && snapshot(m) };
+    setMessages(m ?? []);
     setProducts(p);
     setOrders(o);
-  }), [run, seedProducts, setProducts, setOrders]);
+  }), [run, seedProducts, setProducts, setOrders, setMessages]);
 
   useEffect(() => {
     if (!supabase || !isAdmin) return undefined;
@@ -31,7 +34,7 @@ export function useCloudSync({ isAdmin, seedProducts, products, setProducts, ord
     return () => {
       clearInterval(timer);
       window.removeEventListener('focus', load);
-      saved.current = { products: null, orders: null };
+      saved.current = { products: null, orders: null, messages: null };
     };
   }, [isAdmin, load]);
 
@@ -47,4 +50,5 @@ export function useCloudSync({ isAdmin, seedProducts, products, setProducts, ord
 
   useEffect(() => push('products', products), [products, push]);
   useEffect(() => push('orders', orders), [orders, push]);
+  useEffect(() => push('messages', messages), [messages, push]);
 }

@@ -4,6 +4,7 @@ import Catalog from './Catalog';
 import ProductPage from './ProductPage';
 import Cart from './Cart';
 import TrackOrder from './TrackOrder';
+import Contact from './Contact';
 import './store.css';
 
 const CART_KEY = 'CommerceHub-shop-cart';
@@ -16,7 +17,7 @@ const loadCart = () => {
   }
 };
 
-export default function Store({ path, products, onTrack, onPlaceOrder }) {
+export default function Store({ path, products, onTrack, onSend, onRead, onPlaceOrder }) {
   const [cart, setCart] = useState(loadCart);
   useEffect(() => localStorage.setItem(CART_KEY, JSON.stringify(cart)), [cart]);
 
@@ -56,6 +57,7 @@ export default function Store({ path, products, onTrack, onPlaceOrder }) {
       return order;
     }} />;
   }
+  if (page === 'contact') view = <Contact onSend={onSend} onRead={onRead} />;
   if (page === 'track') view = <TrackOrder onTrack={onTrack} />;
 
   return (
@@ -63,6 +65,7 @@ export default function Store({ path, products, onTrack, onPlaceOrder }) {
       <nav className="shop-nav">
         <a className="shop-brand" href="#shop">CommerceHub Shop</a>
         <a href="#shop/track">Track order</a>
+        <a href="#shop/contact">Contact</a>
         <a href="#shop/cart" className="d-inline-flex align-items-center gap-1">
           <ShoppingBag size={18} /> Cart ({count})
         </a>

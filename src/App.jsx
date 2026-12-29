@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { supabase, fetchRows, isAdminSession, placeOrderRemote, signInAdmin, trackOrderRemote } from './data/backend';
+import { supabase, fetchRows, isAdminSession, placeOrderRemote, signInAdmin, trackOrderRemote, sendMessageRemote, readMessageRemote } from './data/backend';
 import { useCloudSync } from './utils/useCloudSync';
+import { ArrowLeft } from 'lucide-react';
 import Store from './store/Store';
 import { createOrder, freshenSeed } from './utils/orders';
 import Sidebar from './components/Sidebar';
@@ -90,7 +91,7 @@ export default function App() {
   });
   const [search, setSearch] = useState({ tab: '', term: '', key: 0 });
   const [readIds, setReadIds] = useState(() => loadList(READ_STORAGE_KEY, []));
-  const [messages, setMessages] = useState(() => loadList(MESSAGES_STORAGE_KEY, initialMessages));
+  const [messages, setMessages] = useState(() => (supabase ? [] : loadList(MESSAGES_STORAGE_KEY, initialMessages)));
   const [openMessageId, setOpenMessageId] = useState(null);
   const [customers] = useState(supabase ? [] : initialCustomers);
 
@@ -114,7 +115,7 @@ export default function App() {
   }, [readIds]);
 
   useEffect(() => {
-    localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
+    if (!supabase) localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(messages));
   }, [messages]);
 
   const updateMessage = (id, changes) =>
@@ -149,6 +150,7 @@ export default function App() {
     const onHash = () => setHash(window.location.hash);
     // Picks up orders and stock changed in another tab, such as the shop.
     const onStorage = (e) => {
+      if (!supabase && e.key === MESSAGES_STORAGE_KEY) setMessages(loadList(MESSAGES_STORAGE_KEY, []));
       if (!supabase && e.key === ORDERS_STORAGE_KEY) setOrders(loadList(ORDERS_STORAGE_KEY, []));
       if (!supabase && e.key === PRODUCTS_STORAGE_KEY) setProducts(loadList(PRODUCTS_STORAGE_KEY, []));
     };
@@ -160,7 +162,7 @@ export default function App() {
     };
   }, []);
 
-  useCloudSync({ isAdmin: isAuthenticated, seedProducts: initialProducts, products, setProducts, orders, setOrders });
+  useCloudSync({ isAdmin: isAuthenticated, seedProducts: initialProducts, products, setProducts, orders, setOrders, messages, setMessages });
 
   const inShop = hash.startsWith('#shop');
   useEffect(() => {
@@ -172,6 +174,19 @@ export default function App() {
 
   const trackOrder = async (id, email) =>
     supabase ? trackOrderRemote(id, email) : orders.find(o => o.id === id && o.email.toLowerCase() === email);
+
+  const sendMessage = async (form) => {
+    if (supabase) return sendMessageRemote(form);
+    const id = `MSG-${Date.now()}`;
+    const time = new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' });
+    setMessages(prev => [{
+      id, sender: form.name.trim(), email: form.email.trim().toLowerCase(), avatar: '/favicon.svg',
+      status: 'Open', unread: true, thread: [{ from: 'customer', text: form.body.trim(), time }],
+    }, ...prev]);
+    return id;
+  };
+  const readMessage = async (id, email) =>
+    supabase ? readMessageRemote(id, email) : messages.find(m => m.id === id && m.email === email);
 
   const placeOrder = async (customer, lines) => {
     if (supabase) {
@@ -192,7 +207,7 @@ export default function App() {
 
   // Recalculated from current data on every render, so it is never out of date
   const activities = buildActivities(orders);
-  const notifications = buildNotifications(products, orders, readIds);
+  const notifications = buildNotifications(products, orders, readIds, messages);
   const unreadCount = notifications.filter(n => n.unread).length;
   const markAllRead = () => setReadIds(notifications.map(n => n.id));
 
@@ -323,7 +338,7 @@ export default function App() {
   };
 
   if (hash.startsWith('#shop')) {
-    return <Store path={hash.slice(1)} products={products} onTrack={trackOrder} onPlaceOrder={placeOrder} />;
+    return <Store path={hash.slice(1)} products={products} onTrack={trackOrder} onSend={sendMessage} onRead={readMessage} onPlaceOrder={placeOrder} />;
   }
 
   if (!isAuthenticated) {
@@ -332,7 +347,7 @@ export default function App() {
     }
     return (
       <>
-      <button type="button" className="btn btn-link cl-back" onClick={() => setShowLogin(false)}>Back to home</button>
+      <button type="button" className="back-home" onClick={() => setShowLogin(false)}><ArrowLeft size={16} /> Back to home</button>
       <LoginView
         theme={theme}
         toggleTheme={toggleTheme}

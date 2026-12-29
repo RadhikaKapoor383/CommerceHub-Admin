@@ -1,6 +1,6 @@
 export const LOW_STOCK_LIMIT = 10;
 
-export function buildNotifications(products, orders, readIds) {
+export function buildNotifications(products, orders, readIds, messages = []) {
   const stockAlerts = products
     .filter(p => Number(p.stock) <= LOW_STOCK_LIMIT)
     .map(p => ({
@@ -22,5 +22,15 @@ export function buildNotifications(products, orders, readIds) {
       type: 'Orders',
     }));
 
-  return [...orderAlerts, ...stockAlerts].map(n => ({ ...n, unread: !readIds.includes(n.id) }));
+  const messageAlerts = messages
+    .filter(m => m.unread)
+    .map(m => ({
+      id: `message-${m.id}`,
+      title: 'New message',
+      desc: `${m.sender}: ${m.thread.at(-1).text.slice(0, 60)}`,
+      time: m.thread.at(-1).time,
+      type: 'Messages',
+    }));
+
+  return [...messageAlerts, ...orderAlerts, ...stockAlerts].map(n => ({ ...n, unread: !readIds.includes(n.id) }));
 }

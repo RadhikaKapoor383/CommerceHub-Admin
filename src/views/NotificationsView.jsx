@@ -7,7 +7,7 @@ export default function NotificationsView({ notifications, onMarkAllRead }) {
         <div className="col-12">
           <h2 className="fw-bold mb-1">Notification Center</h2>
           <p className="text-secondary-color mb-0" style={{ fontSize: '0.9rem' }}>
-            Track store alerts, payout events, inventory warnings, and system updates.
+            New messages, pending orders and low stock.
           </p>
         </div>
       </div>

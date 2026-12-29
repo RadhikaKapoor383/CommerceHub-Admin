@@ -6,7 +6,7 @@ const STATUS_BADGE = { Open: 'warning', Waiting: 'info', Resolved: 'success' };
 // Prefer an order number written in the chat, otherwise the customer's first listed order.
 const findOrder = (message, orders) => {
   const mentioned = message.thread.map((t) => t.text).join(' ').match(/ORD-\d+/i)?.[0].toUpperCase();
-  return orders.find((o) => o.id === mentioned) ?? orders.find((o) => o.customerName === message.sender);
+  return orders.find((o) => o.id === mentioned) ?? orders.find((o) => (message.email ? o.email === message.email : o.customerName === message.sender));
 };
 
 const QUICK_REPLIES = [
@@ -40,7 +40,7 @@ export default function MessagesView({ messages, orders, selectedId, onOpen, onR
       <div className="mb-4">
         <h2 className="fw-bold mb-1">Messages</h2>
         <p className="text-secondary-color mb-0" style={{ fontSize: '0.9rem' }}>
-          Demo inbox. Replies are saved in this browser and are not sent to anyone.
+          Messages from the shop's Contact page. Customers read your replies there.
         </p>
       </div>
 
